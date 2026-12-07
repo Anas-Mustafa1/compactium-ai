@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compactium AI</title>
+  <link id="favicon" rel="icon" type="image/png" href="data:image/png;base64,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" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0f1117;
+      --bg-sidebar: #161922;
+      --bg-card: #1e222d;
+      --bg-input: #1a1d26;
+      --border: #2a2f3d;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --font-ui: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-chat: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-code: 'Courier New', Courier, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-ui);
+      background: var(--bg-main);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 270px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: width 0.22s ease;
+      flex-shrink: 0;
+      height: 100vh;
+    }
+    .sidebar.collapsed {
+      width: 64px;
+    }
+
+    .sidebar-header {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 64px;
+    }
+    .sidebar.collapsed .sidebar-header {
+      justify-content: center;
+      padding: 16px 0;
+    }
+    .brand-logo {
+      height: 31px;
+      width: auto;
+      transform: scale(1.03);
+      object-fit: contain;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .sidebar.collapsed .brand-title {
+      display: none;
+    }
+
+    .new-chat-wrap {
+      padding: 4px 14px 12px;
+    }
+    .sidebar.collapsed .new-chat-wrap {
+      padding: 4px 10px 12px;
+      display: flex;
+      justify-content: center;
+    }
+    .new-chat-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+    .new-chat-btn:hover { background: var(--accent-hover); }
+    .sidebar.collapsed .new-chat-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 10px;
+      font-size: 1.3rem;
+    }
+    .sidebar.collapsed .new-chat-label {
+      display: none;
+    }
+
+    .search-wrap {
+      padding: 0 14px 12px;
+    }
+    .sidebar.collapsed .search-wrap,
+    .sidebar.collapsed .chat-lists {
+      display: none;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .chat-lists {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 10px 16px;
+    }
+    .section-group { margin-bottom: 14px; }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .section-count {
+      background: var(--bg-card);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+    }
+    .empty-note {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      color: #64748b;
+      font-style: italic;
+    }
+    .chat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      position: relative;
+      margin-bottom: 2px;
+    }
+    .chat-item:hover, .chat-item.active {
+      background: var(--bg-card);
+      color: #fff;
+    }
+    .chat-item-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      padding-right: 6px;
+    }
+    .chat-menu-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: bold;
+    }
+    .chat-menu-btn:hover { background: #2d3343; color: #fff; }
+
+    .dropdown-menu {
+      position: fixed;
+      background: #1e222d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      z-index: 200;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      min-width: 120px;
+    }
+    .dropdown-item {
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+    .dropdown-item:hover { background: #2a2f3d; }
+    .dropdown-item.danger { color: var(--danger); }
+
+    /* Main Area */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+    }
+    .topbar {
+      height: 58px;
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .toggle-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .toggle-btn:hover { border-color: var(--accent); }
+    .mode-badge {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .status-pill.working {
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    /* Welcome Screen */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .welcome-box {
+      max-width: 780px;
+      margin: auto;
+      text-align: center;
+      width: 100%;
+    }
+    .welcome-title {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .welcome-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      max-width: 660px;
+      margin: 0 auto 22px;
+    }
+
+    .style-bar {
+      display: inline-flex;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 20px;
+    }
+    .style-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .style-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      text-align: left;
+    }
+    @media (max-width: 760px) {
+      .mode-grid { grid-template-columns: 1fr; }
+    }
+    .mode-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .mode-card:hover { border-color: #4f566b; }
+    .mode-card.active {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.08);
+    }
+    .mode-card-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-bottom: 3px;
+    }
+    .mode-card-limit {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #a5b4fc;
+      margin-bottom: 8px;
+    }
+    .mode-card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Messages */
+    .messages-wrap {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+    }
+    .msg-row.user { align-items: flex-end; }
+    .msg-row.ai { align-items: flex-start; }
+
+    .bubble {
+      font-family: var(--font-chat);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      padding: 13px 17px;
+      border-radius: 15px;
+      max-width: 85%;
+      word-wrap: break-word;
+    }
+    .msg-row.user .bubble {
+      background: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-row.ai .bubble {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+    }
+    .bubble p { margin-bottom: 8px; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble ul, .bubble ol { margin: 6px 0 8px 20px; }
+    .bubble li { margin-bottom: 4px; }
+    .bubble h1, .bubble h2, .bubble h3 {
+      font-family: var(--font-ui);
+      margin: 8px 0 6px;
+      font-weight: 800;
+    }
+    .bubble code.inline-code {
+      font-family: var(--font-code);
+      background: rgba(0,0,0,0.35);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    .code-block {
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .code-header {
+      background: #141821;
+      padding: 5px 12px;
+      font-family: var(--font-ui);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .code-copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .code-block pre {
+      font-family: var(--font-code);
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .msg-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 5px;
+      padding: 0 4px;
+    }
+    .action-chip {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-family: var(--font-ui);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .action-chip:hover { color: #fff; border-color: #4f566b; }
+
+    /* Edit box inline */
+    .edit-box {
+      width: 100%;
+      max-width: 600px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .edit-textarea {
+      width: 100%;
+      background: var(--bg-input);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: var(--font-chat);
+      font-size: 0.94rem;
+      resize: vertical;
+      min-height: 64px;
+      outline: none;
+    }
+    .edit-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Footer Input & Handoff */
+    .footer {
+      padding: 12px 20px 18px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .input-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .input-bar:focus-within { border-color: var(--accent); }
+    .prompt-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-family: var(--font-chat);
+      font-size: 0.96rem;
+      resize: none;
+      max-height: 150px;
+      padding: 6px 8px;
+      outline: none;
+      line-height: 1.45;
+    }
+    .mic-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .mic-btn.recording {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
+    }
+    .send-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 18px;
+      height: 38px;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .send-btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .send-btn.stop-mode {
+      background: var(--danger);
+    }
+    .send-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* End of limit handoff */
+    .handoff-card {
+      margin-top: 12px;
+      background: var(--bg-card);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .handoff-notice {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+    .handoff-prompt-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--font-chat);
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+    }
+    .handoff-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Custom Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+    }
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      width: 90%;
+      max-width: 400px;
+    }
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .modal-text {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .modal-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      color: #fff;
+      font-family: var(--font-ui);
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .modal-input:focus { border-color: var(--accent); }
+    .modal-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .btn-secondary {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: var(--danger);
+      border: none;
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <img src="data:image/png;base64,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" alt="Compactium AI" class="brand-logo" id="logoBtn" title="Compactium AI" />
+      <span class="brand-title">Compactium AI</span>
+    </div>
+    <div class="new-chat-wrap">
+      <button class="new-chat-btn" id="newChatBtn" title="New Chat">
+        <span>+</span><span class="new-chat-label">New Chat</span>
+      </button>
+    </div>
+    <div class="search-wrap">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search chats..." />
+    </div>
+    <div class="chat-lists" id="chatLists"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="toggle-btn" id="toggleSidebarBtn" title="Toggle Sidebar">&#9776;</button>
+        <div class="mode-badge" id="activeModeBadge">General Chat</div>
+      </div>
+      <div class="topbar-right">
+        <div class="pill" id="msgCounterPill">0 / 25 messages</div>
+        <div class="pill status-pill" id="statusPill">Ready</div>
+      </div>
+    </header>
+
+    <section class="chat-scroll" id="chatScroll"></section>
+
+    <footer class="footer" id="footerArea">
+      <div class="input-bar">
+        <textarea class="prompt-input" id="promptInput" rows="1" placeholder="Ask Compactium AI anything..."></textarea>
+        <button class="mic-btn" id="micBtn" title="Voice Input">&#127908;</button>
+        <button class="send-btn" id="sendBtn">Send</button>
+      </div>
+      <div id="handoffContainer"></div>
+    </footer>
+  </main>
+
+  <div id="modalContainer"></div>
+
+  <script>
+    const CHAT_WEBHOOK_URL = "https://compactium.app.n8n.cloud/webhook/compactium-chat";
+    const SIDEBAR_WEBHOOK_URL = "https://compactium.app.n8n.cloud/webhook/compactium-sidebar";
+
+    const MODE_CONFIG = {
+      default: {
+        label: "General Chat",
+        limit: 25,
+        placeholder: "Ask Compactium AI anything...",
+        desc: "Everyday help, writing, coding, and brainstorming."
+      },
+      quick: {
+        label: "Quick Search",
+        limit: 10,
+        placeholder: "Ask a quick question for a fast answer...",
+        desc: "Fast, direct answers and instant fact checks."
+      },
+      deep: {
+        label: "Deep Research",
+        limit: 100,
+        placeholder: "Enter a topic for in-depth research & analysis...",
+        desc: "Multi-step research, web synthesis, and deep analysis."
+      }
+    };
+
+    const RESPONSE_STYLES = ["Balanced", "Concise", "Tutor / Step-by-Step"];
+
+    let state = {
+      sessionId: "sess_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+      category: "default",
+      style: "Balanced",
+      messages: [],
+      chats: [],
+      searchQuery: "",
+      collapsedSections: { default: false, quick: false, deep: false },
+      isGenerating: false,
+      canStop: false,
+      abortController: null,
+      stopTimer: null,
+      editingIndex: null
+    };
+
+    const sidebarEl = document.getElementById("sidebar");
+    const chatListsEl = document.getElementById("chatLists");
+    const chatScrollEl = document.getElementById("chatScroll");
+    const promptInputEl = document.getElementById("promptInput");
+    const sendBtnEl = document.getElementById("sendBtn");
+    const micBtnEl = document.getElementById("micBtn");
+    const statusPillEl = document.getElementById("statusPill");
+    const activeModeBadgeEl = document.getElementById("activeModeBadge");
+    const msgCounterPillEl = document.getElementById("msgCounterPill");
+    const handoffContainerEl = document.getElementById("handoffContainer");
+    const modalContainerEl = document.getElementById("modalContainer");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatMarkdown(rawText) {
+      const text = String(rawText || "");
+      const segments = text.split("```");
+      let html = "";
+
+      for (let i = 0; i < segments.length; i++) {
+        if (i % 2 === 1) {
+          const lines = segments[i].split("\n");
+          const lang = lines[0].trim();
+          const codeBody = (lang && lines.length > 1 ? lines.slice(1).join("\n") : segments[i]).trim();
+          const codeId = "code_" + Math.random().toString(36).slice(2, 8);
+          html += '<div class="code-block"><div class="code-header"><span>' + escapeHtml(lang || "code") +
+                  '</span><button class="code-copy-btn" onclick="copyCodeBlock(\'' + codeId + '\')">Copy</button></div>' +
+                  '<pre id="' + codeId + '">' + escapeHtml(codeBody) + '</pre></div>';
+        } else {
+          let part = escapeHtml(segments[i]);
+          // Inline code
+          part = part.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+          // Bold
+          part = part.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+          // Italic
+          part = part.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+          const lines = part.split("\n");
+          let inUl = false;
+          let inOl = false;
+
+          for (let line of lines) {
+            const trimmed = line.trim();
+            if (trimmed.startsWith("### ")) {
+              if (inUl) { html += "</ul>"; inUl = false; }
+              if (inOl) { html += "</ol>"; inOl = false; }
+              html += "<h3>" + trimmed.slice(4) + "</h3>";
+            } else if (trimmed.startsWith("## ")) {
+              if (inUl) { html += "</ul>"; inUl = false; }
+              if (inOl) { html += "</ol>"; inOl = false; }
+              html += "<h2>" + trimmed.slice(3) + "</h2>";
+            } else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
+              if (inOl) { html += "</ol>"; inOl = false; }
+              if (!inUl) { html += "<ul>"; inUl = true; }
+              html += "<li>" + trimmed.slice(2) + "</li>";
+            } else if (/^\d+\.\s/.test(trimmed)) {
+              if (inUl) { html += "</ul>"; inUl = false; }
+              if (!inOl) { html += "<ol>"; inOl = true; }
+              html += "<li>" + trimmed.replace(/^\d+\.\s/, "") + "</li>";
+            } else {
+              if (inUl) { html += "</ul>"; inUl = false; }
+              if (inOl) { html += "</ol>"; inOl = false; }
+              if (trimmed.length > 0) {
+                html += "<p>" + line + "</p>";
+              }
+            }
+          }
+          if (inUl) html += "</ul>";
+          if (inOl) html += "</ol>";
+        }
+      }
+      return html;
+    }
+
+    window.copyCodeBlock = function(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.textContent);
+    };
+
+    function getUserMsgCount() {
+      return state.messages.filter(m => m.role === "user").length;
+    }
+
+    function updateHeaderAndInput() {
+      const cfg = MODE_CONFIG[state.category];
+      const count = getUserMsgCount();
+      activeModeBadgeEl.textContent = cfg.label;
+      msgCounterPillEl.textContent = count + " / " + cfg.limit + " messages";
+
+      const isLimitReached = count >= cfg.limit;
+      if (isLimitReached) {
+        promptInputEl.disabled = true;
+        promptInputEl.value = "";
+        promptInputEl.placeholder = "Message limit reached — start a new chat with the handoff prompt below";
+        sendBtnEl.disabled = true;
+        micBtnEl.disabled = true;
+        renderHandoffCard();
+      } else {
+        promptInputEl.disabled = state.isGenerating;
+        promptInputEl.placeholder = cfg.placeholder;
+        micBtnEl.disabled = state.isGenerating;
+        handoffContainerEl.innerHTML = "";
+
+        if (state.isGenerating) {
+          sendBtnEl.classList.add("stop-mode");
+          sendBtnEl.textContent = "Stop";
+          sendBtnEl.disabled = !state.canStop;
+        } else {
+          sendBtnEl.classList.remove("stop-mode");
+          sendBtnEl.textContent = "Send";
+          sendBtnEl.disabled = false;
+        }
+      }
+    }
+
+    function buildHandoffPrompt() {
+      const cfg = MODE_CONFIG[state.category];
+      const recent = state.messages.slice(-8).map(m => (m.role === "user" ? "User: " : "AI: ") + m.text).join("\n");
+      return "Continue this conversation from my previous " + cfg.label + " session. Here is the context so far:\n\n" + recent + "\n\nPlease continue helping me from where we left off.";
+    }
+
+    function renderHandoffCard() {
+      const summaryPrompt = buildHandoffPrompt();
+      handoffContainerEl.innerHTML =
+        '<div class="handoff-card">' +
+          '<div class="handoff-notice">Your message limit for this chat has finished. Please start a new chat using the prompt below, the next chatbot will know what to do.</div>' +
+          '<div class="handoff-prompt-box" id="handoffPromptText">' + escapeHtml(summaryPrompt) + '</div>' +
+          '<div class="handoff-actions">' +
+            '<button class="btn-secondary" id="copyHandoffBtn">Copy Prompt</button>' +
+            '<button class="btn-primary" id="continueDeepBtn">Start Deep Research &amp; Paste Prompt</button>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById("copyHandoffBtn").onclick = () => {
+        navigator.clipboard.writeText(summaryPrompt);
+        document.getElementById("copyHandoffBtn").textContent = "Copied!";
+      };
+      document.getElementById("continueDeepBtn").onclick = () => {
+        startNewChat("deep");
+        promptInputEl.value = summaryPrompt;
+        autoResizeInput();
+      };
+    }
+
+    function renderMainContent() {
+      updateHeaderAndInput();
+
+      if (state.messages.length === 0) {
+        let styleBtns = RESPONSE_STYLES.map(s =>
+          '<button class="style-btn ' + (state.style === s ? "active" : "") + '" data-style="' + s + '">' + s + '</button>'
+        ).join("");
+
+        let modeCards = Object.keys(MODE_CONFIG).map(key => {
+          const m = MODE_CONFIG[key];
+          return '<div class="mode-card ' + (state.category === key ? "active" : "") + '" data-mode="' + key + '">' +
+            '<div class="mode-card-title">' + m.label + '</div>' +
+            '<div class="mode-card-limit">' + m.limit + ' messages / chat</div>' +
+            '<div class="mode-card-desc">' + m.desc + '</div>' +
+          '</div>';
+        }).join("");
+
+        chatScrollEl.innerHTML =
+          '<div class="welcome-box">' +
+            '<h1 class="welcome-title">Compactium AI</h1>' +
+            '<p class="welcome-sub">Compactium AI &bull; Multi-agent intelligence tailored to your task &mdash; select your chat mode and response style below before sending your first message, as they lock in once you begin.</p>' +
+            '<div class="style-bar">' + styleBtns + '</div>' +
+            '<div class="mode-grid">' + modeCards + '</div>' +
+          '</div>';
+
+        chatScrollEl.querySelectorAll(".style-btn").forEach(btn => {
+          btn.onclick = () => {
+            state.style = btn.getAttribute("data-style");
+            renderMainContent();
+          };
+        });
+        chatScrollEl.querySelectorAll(".mode-card").forEach(card => {
+          card.onclick = () => {
+            state.category = card.getAttribute("data-mode");
+            renderMainContent();
+          };
+        });
+        return;
+      }
+
+      let html = '<div class="messages-wrap">';
+      state.messages.forEach((msg, idx) => {
+        if (msg.role === "user") {
+          if (state.editingIndex === idx) {
+            html += '<div class="msg-row user"><div class="edit-box">' +
+              '<textarea class="edit-textarea" id="editTextarea">' + escapeHtml(msg.text) + '</textarea>' +
+              '<div class="edit-btns">' +
+                '<button class="btn-secondary" onclick="cancelEdit()">Cancel</button>' +
+                '<button class="btn-primary" onclick="saveEdit(' + idx + ')">Save &amp; Resend</button>' +
+              '</div></div></div>';
+          } else {
+            html += '<div class="msg-row user">' +
+              '<div class="bubble">' + escapeHtml(msg.text).replace(/\n/g, "<br>") + '</div>' +
+              '<div class="msg-actions">' +
+                '<button class="action-chip" onclick="startEdit(' + idx + ')">Edit</button>' +
+              '</div></div>';
+          }
+        } else {
+          html += '<div class="msg-row ai">' +
+            '<div class="bubble">' + formatMarkdown(msg.text) + '</div>' +
+            '<div class="msg-actions">' +
+              '<button class="action-chip" onclick="copyMsg(' + idx + ')">Copy</button>' +
+              '<button class="action-chip" onclick="regenerateMsg(' + idx + ')">Regenerate</button>' +
+            '</div></div>';
+        }
+      });
+      html += '</div>';
+      chatScrollEl.innerHTML = html;
+      chatScrollEl.scrollTop = chatScrollEl.scrollHeight;
+    }
+
+    window.copyMsg = function(idx) {
+      if (state.messages[idx]) {
+        navigator.clipboard.writeText(state.messages[idx].text);
+      }
+    };
+
+    window.startEdit = function(idx) {
+      if (state.isGenerating) return;
+      state.editingIndex = idx;
+      renderMainContent();
+    };
+
+    window.cancelEdit = function() {
+      state.editingIndex = null;
+      renderMainContent();
+    };
+
+    window.saveEdit = function(idx) {
+      const ta = document.getElementById("editTextarea");
+      if (!ta) return;
+      const newText = ta.value.trim();
+      if (!newText) return;
+      state.editingIndex = null;
+      state.messages = state.messages.slice(0, idx);
+      sendMessage(newText);
+    };
+
+    window.regenerateMsg = function(idx) {
+      if (state.isGenerating) return;
+      let userIdx = idx - 1;
+      while (userIdx >= 0 && state.messages[userIdx].role !== "user") {
+        userIdx--;
+      }
+      if (userIdx >= 0) {
+        const promptText = state.messages[userIdx].text;
+        state.messages = state.messages.slice(0, userIdx);
+        sendMessage(promptText);
+      }
+    };
+
+    function renderSidebar() {
+      const sections = [
+        { key: "default", title: "GENERAL CHATS", empty: "No General chats yet" },
+        { key: "quick", title: "QUICK SEARCH CHATS", empty: "No Quick Search chats yet" },
+        { key: "deep", title: "DEEP RESEARCH CHATS", empty: "No Deep Research chats yet" }
+      ];
+
+      const q = state.searchQuery.toLowerCase();
+      let html = "";
+
+      sections.forEach(sec => {
+        const items = state.chats.filter(c => (c.category || "default") === sec.key && c.title.toLowerCase().includes(q));
+        const collapsed = state.collapsedSections[sec.key];
+
+        html += '<div class="section-group">' +
+          '<div class="section-header" data-sec="' + sec.key + '">' +
+            '<span>' + sec.title + '</span>' +
+            '<span class="section-count">' + items.length + '</span>' +
+          '</div>';
+
+        if (!collapsed) {
+          if (items.length === 0) {
+            html += '<div class="empty-note">' + sec.empty + '</div>';
+          } else {
+            items.forEach(chat => {
+              const isActive = chat.session_id === state.sessionId;
+              html += '<div class="chat-item ' + (isActive ? "active" : "") + '" data-id="' + escapeHtml(chat.session_id) + '" data-cat="' + escapeHtml(chat.category || "default") + '">' +
+                '<span class="chat-item-title">' + escapeHtml(chat.title) + '</span>' +
+                '<button class="chat-menu-btn" data-menu-id="' + escapeHtml(chat.session_id) + '" data-menu-title="' + escapeHtml(chat.title) + '">...</button>' +
+              '</div>';
+            });
+          }
+        }
+        html += '</div>';
+      });
+
+      chatListsEl.innerHTML = html;
+
+      chatListsEl.querySelectorAll(".section-header").forEach(el => {
+        el.onclick = () => {
+          const k = el.getAttribute("data-sec");
+          state.collapsedSections[k] = !state.collapsedSections[k];
+          renderSidebar();
+        };
+      });
+
+      chatListsEl.querySelectorAll(".chat-item").forEach(el => {
+        el.onclick = (e) => {
+          if (e.target.classList.contains("chat-menu-btn")) return;
+          loadChatHistory(el.getAttribute("data-id"), el.getAttribute("data-cat"));
+        };
+      });
+
+      chatListsEl.querySelectorAll(".chat-menu-btn").forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          openContextMenu(btn, btn.getAttribute("data-menu-id"), btn.getAttribute("data-menu-title"));
+        };
+      });
+    }
+
+    function openContextMenu(anchorEl, sessionId, currentTitle) {
+      closeContextMenu();
+      const rect = anchorEl.getBoundingClientRect();
+      const menu = document.createElement("div");
+      menu.className = "dropdown-menu";
+      menu.id = "activeDropdown";
+      menu.style.top = (rect.bottom + 4) + "px";
+      menu.style.left = Math.min(rect.left, window.innerWidth - 140) + "px";
+      menu.innerHTML =
+        '<div class="dropdown-item" id="menuRename">Rename</div>' +
+        '<div class="dropdown-item danger" id="menuDelete">Delete</div>';
+      document.body.appendChild(menu);
+
+      document.getElementById("menuRename").onclick = () => {
+        closeContextMenu();
+        openRenameModal(sessionId, currentTitle);
+      };
+      document.getElementById("menuDelete").onclick = () => {
+        closeContextMenu();
+        openDeleteModal(sessionId, currentTitle);
+      };
+    }
+
+    function closeContextMenu() {
+      const existing = document.getElementById("activeDropdown");
+      if (existing) existing.remove();
+    }
+    document.addEventListener("click", closeContextMenu);
+
+    function openRenameModal(sessionId, currentTitle) {
+      modalContainerEl.innerHTML =
+        '<div class="modal-backdrop" id="modalBackdrop">' +
+          '<div class="modal-card">' +
+            '<div class="modal-title">Rename Chat</div>' +
+            '<div class="modal-text">Enter a new name for this conversation:</div>' +
+            '<input type="text" class="modal-input" id="renameInput" value="' + escapeHtml(currentTitle) + '" />' +
+            '<div class="modal-btns">' +
+              '<button class="btn-secondary" id="modalCancel">Cancel</button>' +
+              '<button class="btn-primary" id="modalSave">Save</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      const input = document.getElementById("renameInput");
+      input.focus();
+      input.select();
+
+      const closeModal = () => { modalContainerEl.innerHTML = ""; };
+      const submitRename = async () => {
+        const val = input.value.trim();
+        if (!val) return;
+        closeModal();
+        await fetch(SIDEBAR_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "rename", sessionId, title: val })
+        });
+        fetchChatList();
+      };
+
+      document.getElementById("modalCancel").onclick = closeModal;
+      document.getElementById("modalSave").onclick = submitRename;
+      input.onkeydown = (e) => {
+        if (e.key === "Enter") submitRename();
+        if (e.key === "Escape") closeModal();
+      };
+    }
+
+    function openDeleteModal(sessionId, currentTitle) {
+      modalContainerEl.innerHTML =
+        '<div class="modal-backdrop" id="modalBackdrop">' +
+          '<div class="modal-card">' +
+            '<div class="modal-title">Delete Chat</div>' +
+            '<div class="modal-text">Are you sure you want to delete "' + escapeHtml(currentTitle) + '"? This cannot be undone.</div>' +
+            '<div class="modal-btns">' +
+              '<button class="btn-secondary" id="modalCancel">Cancel</button>' +
+              '<button class="btn-danger" id="modalConfirmDelete">Delete</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      const closeModal = () => { modalContainerEl.innerHTML = ""; };
+      const confirmDel = async () => {
+        closeModal();
+        await fetch(SIDEBAR_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "delete", sessionId })
+        });
+        if (state.sessionId === sessionId) {
+          startNewChat("default");
+        }
+        fetchChatList();
+      };
+
+      document.getElementById("modalCancel").onclick = closeModal;
+      document.getElementById("modalConfirmDelete").onclick = confirmDel;
+      document.onkeydown = (e) => {
+        if (e.key === "Escape") { closeModal(); document.onkeydown = null; }
+      };
+    }
+
+    async function fetchChatList() {
+      try {
+        const res = await fetch(SIDEBAR_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "list" })
+        });
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          state.chats = data.filter(item => item && item.session_id);
+          renderSidebar();
+        }
+      } catch (err) {
+        console.error("Failed to fetch chat list:", err);
+      }
+    }
+
+    async function loadChatHistory(sessionId, category) {
+      if (state.isGenerating) return;
+      state.sessionId = sessionId;
+      state.category = category || "default";
+      state.editingIndex = null;
+      statusPillEl.textContent = "Loading...";
+
+      try {
+        const res = await fetch(SIDEBAR_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "messages", sessionId })
+        });
+        const rows = await res.json();
+        const parsed = [];
+        if (Array.isArray(rows)) {
+          rows.forEach(r => {
+            if (!r || !r.message) return;
+            const m = typeof r.message === "string" ? JSON.parse(r.message) : r.message;
+            const type = m.type || m.role || "";
+            const content = m.data ? m.data.content : (m.content || m.text || "");
+            if (content) {
+              parsed.push({
+                role: (type === "human" || type === "user") ? "user" : "ai",
+                text: content
+              });
+            }
+          });
+        }
+        state.messages = parsed;
+      } catch (err) {
+        console.error("Failed to load history:", err);
+      } finally {
+        statusPillEl.textContent = "Ready";
+        renderSidebar();
+        renderMainContent();
+      }
+    }
+
+    function startNewChat(category = "default") {
+      if (state.isGenerating) return;
+      state.sessionId = "sess_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      state.category = category;
+      state.messages = [];
+      state.editingIndex = null;
+      renderSidebar();
+      renderMainContent();
+    }
+
+    async function sendMessage(overrideText = null) {
+      if (state.isGenerating) {
+        if (state.canStop && state.abortController) {
+          state.abortController.abort();
+        }
+        return;
+      }
+
+      const text = overrideText !== null ? overrideText : promptInputEl.value.trim();
+      if (!text) return;
+
+      const cfg = MODE_CONFIG[state.category];
+      if (getUserMsgCount() >= cfg.limit) return;
+
+      if (overrideText === null) {
+        promptInputEl.value = "";
+        autoResizeInput();
+      }
+
+      state.messages.push({ role: "user", text });
+      state.isGenerating = true;
+      state.canStop = false;
+      state.abortController = new AbortController();
+
+      statusPillEl.textContent = "Agent working...";
+      statusPillEl.classList.add("working");
+      renderMainContent();
+
+      state.stopTimer = setTimeout(() => {
+        if (state.isGenerating) {
+          state.canStop = true;
+          updateHeaderAndInput();
+        }
+      }, 15000);
+
+      try {
+        const res = await fetch(CHAT_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: state.abortController.signal,
+          body: JSON.stringify({
+            chatInput: text,
+            sessionId: state.sessionId,
+            category: state.category,
+            style: state.style
+          })
+        });
+        const data = await res.json();
+        const reply = data.output || data.text || data.response || data.message || JSON.stringify(data);
+        state.messages.push({ role: "ai", text: reply });
+      } catch (err) {
+        if (err.name === "AbortError") {
+          state.messages.push({ role: "ai", text: "*Generation stopped by user.*" });
+        } else {
+          state.messages.push({ role: "ai", text: "Error connecting to Compactium AI server." });
+        }
+      } finally {
+        clearTimeout(state.stopTimer);
+        state.isGenerating = false;
+        state.canStop = false;
+        state.abortController = null;
+        statusPillEl.textContent = "Ready";
+        statusPillEl.classList.remove("working");
+        renderMainContent();
+        fetchChatList();
+      }
+    }
+
+    function autoResizeInput() {
+      promptInputEl.style.height = "auto";
+      promptInputEl.style.height = Math.min(promptInputEl.scrollHeight, 150) + "px";
+    }
+
+    promptInputEl.addEventListener("input", autoResizeInput);
+    promptInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    sendBtnEl.onclick = () => sendMessage();
+    document.getElementById("newChatBtn").onclick = () => startNewChat(state.category);
+    document.getElementById("toggleSidebarBtn").onclick = () => sidebarEl.classList.toggle("collapsed");
+    document.getElementById("logoBtn").onclick = () => {
+      if (sidebarEl.classList.contains("collapsed")) {
+        sidebarEl.classList.remove("collapsed");
+      }
+    };
+    document.getElementById("searchInput").oninput = (e) => {
+      state.searchQuery = e.target.value;
+      renderSidebar();
+    };
+
+    // Voice Input (Web Speech API)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.interimResults = false;
+
+      recognition.onstart = () => micBtnEl.classList.add("recording");
+      recognition.onend = () => micBtnEl.classList.remove("recording");
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        promptInputEl.value = (promptInputEl.value ? promptInputEl.value + " " : "") + transcript;
+        autoResizeInput();
+      };
+
+      micBtnEl.onclick = () => {
+        if (micBtnEl.classList.contains("recording")) {
+          recognition.stop();
+        } else {
+          recognition.start();
+        }
+      };
+    } else {
+      micBtnEl.style.display = "none";
+    }
+
+    // Initialize
+    renderSidebar();
+    renderMainContent();
+    fetchChatList();
+  </script>
+</body>
+</html>
