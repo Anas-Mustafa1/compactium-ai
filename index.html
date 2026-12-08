@@ -798,7 +798,7 @@
         .replace(/"/g, "&quot;");
     }
 
-        function formatMarkdown(rawText) {
+            function formatMarkdown(rawText) {
       const text = String(rawText || "");
       const segments = text.split("```");
       let html = "";
@@ -814,59 +814,69 @@
             '<pre id="' + codeId + '">' + escapeHtml(codeBody) + '</pre></div>';
         } else {
           let part = escapeHtml(segments[i]);
-          // Strip LaTeX math brackets \( ... \) and \[ ... \]
           part = part.replace(/\\\((.*?)\\\)/g, "$1").replace(/\\\[([\s\S]*?)\\\]/g, "$1");
 
-          // Convert Markdown tables (| col | col |) into styled HTML tables
-          part = part.replace(/((?:^\|.*\|\s*\n?)+)/gm, (tableBlock) => {
-            const rows = tableBlock.trim().split(/\n+/).map(r => r.trim()).filter(Boolean);
+          part = part.replace(/((?:^\|.*\|\s*\n?)+)/gm, function(tableBlock) {
+            const rows = tableBlock.trim().split(/\n+/).map(function(r) { return r.trim(); }).filter(Boolean);
             if (rows.length < 2) return tableBlock;
-            const cleanRows = rows.filter(r => !/^\|[\s\-:|]+\|$/.test(r));
-            let tbl = '<div style="overflow-x:auto;margin:10px 0;"><table style="width:100%;border-collapse:collapse;font-size:13.5px;border:1px solid #2a2f3d;border-radius:8px;overflow:hidden;">';
-            cleanRows.forEach((row, idx) => {
-              const cells = row.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+            const cleanRows = rows.filter(function(r) { return !/^\|[\s\-:|]+\|$/.test(r); });
+            let tbl = '<div style="overflow-x:auto;margin:10px 0;"><table style="width:100%;border-collapse:collapse;font-size:13.5px;border:1px solid #2a2f3d;">';
+            cleanRows.forEach(function(row, idx) {
+              const cells = row.replace(/^\||\|$/g, '').split('|').map(function(c) { return c.trim(); });
               const tag = idx === 0 ? 'th' : 'td';
               const bg = idx === 0 ? 'background:#1e222d;font-weight:700;color:#fff;' : 'background:#151822;color:#e2e8f0;';
-              tbl += '<tr>' + cells.map(c => `<${tag} style="padding:8px 12px;border:1px solid #2a2f3d;text-align:left;${bg}">${c}</${tag}>`).join('') + '</tr>';
+              tbl += '<tr>' + cells.map(function(c) {
+                return '<' + tag + ' style="padding:8px 12px;border:1px solid #2a2f3d;text-align:left;' + bg + '">' + c + '</' + tag + '>';
+              }).join('') + '</tr>';
             });
             tbl += '</table></div>';
             return tbl;
           });
 
-          // Inline formatting
           part = part
-            .replace(/`([^`]+)`/g, '<code style="background:#11141d;padding:2px 6px;border-radius:5px;font-family:\'Courier New\',monospace;font-size:13px;">$1</code>')
+            .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
             .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
             .replace(/\*([^*]+)\*/g, '<em>$1</em>')
             .replace(/^---$/gm, '<hr style="border:none;border-top:1px solid #2a2f3d;margin:12px 0;">');
 
-          // Headings & lists
-          const lines = part.split(/\n/);
-          let inList = false;
-          for (const line of lines) {
-            const trimmed = line.trim();
+          const lines = part.split("\n");
+          let inUl = false;
+          let inOl = false;
+          for (let j = 0; j < lines.length; j++) {
+            const trimmed = lines[j].trim();
             if (!trimmed) {
-              if (inList) { html += '</ul>'; inList = false; }
+              if (inUl) { html += "</ul>"; inUl = false; }
+              if (inOl) { html += "</ol>"; inOl = false; }
               continue;
             }
-            if (/^#{1,3}\s+/.test(trimmed)) {
-              if (inList) { html += '</ul>'; inList = false; }
-              const lvl = trimmed.match(/^(#{1,3})/)[1].length;
-              const content = trimmed.replace(/^#{1,3}\s+/, '');
-              const size = lvl === 1 ? '18px' : lvl === 2 ? '16px' : '14.5px';
-              html += `<div style="font-weight:700;font-size:${size};color:#fff;margin:10px 0 4px;">${content}</div>`;
-            } else if (/^[-*]\s+/.test(trimmed)) {
-              if (!inList) { html += '<ul style="margin:6px 0 6px 18px;padding:0;">'; inList = true; }
-              html += `<li style="margin:3px 0;">${trimmed.replace(/^[-*]\s+/, '')}</li>`;
+            if (trimmed.startsWith("### ")) {
+              if (inUl) { html += "</ul>"; inUl = false; }
+              if (inOl) { html += "</ol>"; inOl = false; }
+              html += "<h3>" + trimmed.slice(4) + "</h3>";
+            } else if (trimmed.startsWith("## ")) {
+              if (inUl) { html += "</ul>"; inUl = false; }
+              if (inOl) { html += "</ol>"; inOl = false; }
+              html += "<h2>" + trimmed.slice(3) + "</h2>";
+            } else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
+              if (inOl) { html += "</ol>"; inOl = false; }
+              if (!inUl) { html += "<ul>"; inUl = true; }
+              html += "<li>" + trimmed.slice(2) + "</li>";
+            } else if (/^\d+\.\s/.test(trimmed)) {
+              if (inUl) { html += "</ul>"; inUl = false; }
+              if (!inOl) { html += "<ol>"; inOl = true; }
+              html += "<li>" + trimmed.replace(/^\d+\.\s/, "") + "</li>";
             } else if (/^<(div|table|pre|hr)/.test(trimmed)) {
-              if (inList) { html += '</ul>'; inList = false; }
+              if (inUl) { html += "</ul>"; inUl = false; }
+              if (inOl) { html += "</ol>"; inOl = false; }
               html += trimmed;
             } else {
-              if (inList) { html += '</ul>'; inList = false; }
-              html += `<p style="margin:6px 0;line-height:1.55;">${trimmed}</p>`;
+              if (inUl) { html += "</ul>"; inUl = false; }
+              if (inOl) { html += "</ol>"; inOl = false; }
+              html += "<p>" + lines[j] + "</p>";
             }
           }
-          if (inList) html += '</ul>';
+          if (inUl) html += "</ul>";
+          if (inOl) html += "</ol>";
         }
       }
       return html;
