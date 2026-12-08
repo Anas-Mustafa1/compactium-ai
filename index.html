@@ -881,51 +881,6 @@
       }
       return html;
     }
- else {
-          let part = escapeHtml(segments[i]);
-          // Inline code
-          part = part.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-          // Bold
-          part = part.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-          // Italic
-          part = part.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-
-          const lines = part.split("\n");
-          let inUl = false;
-          let inOl = false;
-
-          for (let line of lines) {
-            const trimmed = line.trim();
-            if (trimmed.startsWith("### ")) {
-              if (inUl) { html += "</ul>"; inUl = false; }
-              if (inOl) { html += "</ol>"; inOl = false; }
-              html += "<h3>" + trimmed.slice(4) + "</h3>";
-            } else if (trimmed.startsWith("## ")) {
-              if (inUl) { html += "</ul>"; inUl = false; }
-              if (inOl) { html += "</ol>"; inOl = false; }
-              html += "<h2>" + trimmed.slice(3) + "</h2>";
-            } else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
-              if (inOl) { html += "</ol>"; inOl = false; }
-              if (!inUl) { html += "<ul>"; inUl = true; }
-              html += "<li>" + trimmed.slice(2) + "</li>";
-            } else if (/^\d+\.\s/.test(trimmed)) {
-              if (inUl) { html += "</ul>"; inUl = false; }
-              if (!inOl) { html += "<ol>"; inOl = true; }
-              html += "<li>" + trimmed.replace(/^\d+\.\s/, "") + "</li>";
-            } else {
-              if (inUl) { html += "</ul>"; inUl = false; }
-              if (inOl) { html += "</ol>"; inOl = false; }
-              if (trimmed.length > 0) {
-                html += "<p>" + line + "</p>";
-              }
-            }
-          }
-          if (inUl) html += "</ul>";
-          if (inOl) html += "</ol>";
-        }
-      }
-      return html;
-    }
 
     window.copyCodeBlock = function(id) {
       const el = document.getElementById(id);
