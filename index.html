@@ -719,6 +719,8 @@
       <div class="topbar-right">
         <div class="pill" id="msgCounterPill">0 / 25 messages</div>
         <div class="pill status-pill" id="statusPill">Ready</div>
+                <button class="pill" id="authBtn" style="cursor:pointer;">Sign in</button>
+
       </div>
     </header>
 
@@ -735,6 +737,8 @@
   </main>
 
   <div id="modalContainer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 
   <script>
     const CHAT_WEBHOOK_URL = "https://anasmustafa1.app.n8n.cloud/webhook/compactium-chat";
@@ -1412,7 +1416,64 @@
     } else {
       micBtnEl.style.display = "none";
     }
+    const SUPABASE_URL = "https://pcipeliwgjaejvkbyaln.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HeT9alcBjXI68j1H6BJYyw_944mtlCj";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const authBtnEl = document.getElementById("authBtn");
 
+    async function refreshAuthButton() {
+      const { data } = await sb.auth.getSession();
+      const user = data.session ? data.session.user : null;
+      authBtnEl.textContent = user ? "Sign out (" + user.email + ")" : "Sign in";
+    }
+
+    function openAuthModal() {
+      modalContainerEl.innerHTML =
+        '<div class="modal-backdrop"><div class="modal-card">' +
+          '<div class="modal-title">Account</div>' +
+          '<div class="modal-text">Use at least 10 characters for password.</div>' +
+          '<input type="email" class="modal-input" id="authEmail" placeholder="Email" />' +
+          '<input type="password" class="modal-input" id="authPassword" placeholder="Password (10+ chars)" />' +
+          '<div class="modal-text" id="authMsg"></div>' +
+          '<div class="modal-btns">' +
+            '<button class="btn-secondary" id="authClose">Cancel</button>' +
+            '<button class="btn-secondary" id="authSignUp">Sign up</button>' +
+            '<button class="btn-primary" id="authSignIn">Sign in</button>' +
+          '</div>' +
+        '</div></div>';
+
+      const msgEl = document.getElementById("authMsg");
+      const getCreds = () => ({
+        email: document.getElementById("authEmail").value.trim(),
+        password: document.getElementById("authPassword").value
+      });
+
+      document.getElementById("authClose").onclick = () => { modalContainerEl.innerHTML = ""; };
+      document.getElementById("authSignUp").onclick = async () => {
+        const { error } = await sb.auth.signUp(getCreds());
+        msgEl.textContent = error ? error.message : "Account created. Check your email for confirmation.";
+        refreshAuthButton();
+      };
+      document.getElementById("authSignIn").onclick = async () => {
+        const { error } = await sb.auth.signInWithPassword(getCreds());
+        if (error) { msgEl.textContent = error.message; return; }
+        modalContainerEl.innerHTML = "";
+        refreshAuthButton();
+      };
+    }
+
+    authBtnEl.onclick = async () => {
+      const { data } = await sb.auth.getSession();
+      if (data.session) {
+        await sb.auth.signOut();
+        refreshAuthButton();
+      } else {
+        openAuthModal();
+      }
+    };
+
+    sb.auth.onAuthStateChange(() => refreshAuthButton());
+    refreshAuthButton();
     // Initialize
     renderSidebar();
     renderMainContent();
