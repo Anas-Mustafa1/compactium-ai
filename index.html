@@ -708,6 +708,16 @@
       <input type="text" class="search-input" id="searchInput" placeholder="Search chats..." />
     </div>
     <div class="chat-lists" id="chatLists"></div>
+        <div style="margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,0.08);position:relative;">
+        <div id="authMenu" style="display:none;margin-bottom:8px;">
+          <button id="logoutBtn" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(239,68,68,0.35);background:rgba(239,68,68,0.14);color:#f87171;font-weight:600;cursor:pointer;text-align:left;">Log out</button>
+        </div>
+        <button id="authBtn" style="width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:inherit;cursor:pointer;text-align:left;">
+          <span id="authAvatar" style="width:28px;height:28px;border-radius:999px;background:#4f46e5;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">?</span>
+          <span id="authName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;">Sign in</span>
+        </button>
+      </div>
+
   </aside>
 
   <main class="main">
@@ -719,7 +729,8 @@
       <div class="topbar-right">
         <div class="pill" id="msgCounterPill">0 / 25 messages</div>
         <div class="pill status-pill" id="statusPill">Ready</div>
-                <button class="pill" id="authBtn" style="cursor:pointer;">Sign in</button>
+                    
+
 
       </div>
     </header>
@@ -1416,15 +1427,34 @@
     } else {
       micBtnEl.style.display = "none";
     }
-    const SUPABASE_URL = "https://pcipeliwgjaejvkbyaln.supabase.co";
+       const SUPABASE_URL = "https://pcipeliwgjaejvkbyaln.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HeT9alcBjXI68j1H6BJYyw_944mtlCj";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     const authBtnEl = document.getElementById("authBtn");
+    const authAvatarEl = document.getElementById("authAvatar");
+    const authNameEl = document.getElementById("authName");
+    const authMenuEl = document.getElementById("authMenu");
+    const logoutBtnEl = document.getElementById("logoutBtn");
+
+    function getUsername(user) {
+      const saved = user.user_metadata && user.user_metadata.username;
+      return (saved && saved.trim()) || user.email.split("@")[0];
+    }
 
     async function refreshAuthButton() {
       const { data } = await sb.auth.getSession();
       const user = data.session ? data.session.user : null;
-      authBtnEl.textContent = user ? "Sign out (" + user.email + ")" : "Sign in";
+      authMenuEl.style.display = "none";
+      if (!user) {
+        authAvatarEl.textContent = "?";
+        authNameEl.textContent = "Sign in";
+        authBtnEl.removeAttribute("title");
+        return;
+      }
+      const name = getUsername(user);
+      authAvatarEl.textContent = name[0].toUpperCase();
+      authNameEl.textContent = name;
+      authBtnEl.title = user.email;
     }
 
     function openAuthModal() {
@@ -1432,6 +1462,7 @@
         '<div class="modal-backdrop"><div class="modal-card">' +
           '<div class="modal-title">Account</div>' +
           '<div class="modal-text">Use at least 10 characters for password.</div>' +
+          '<input type="text" class="modal-input" id="authUsername" placeholder="Username (for Sign up)" />' +
           '<input type="email" class="modal-input" id="authEmail" placeholder="Email" />' +
           '<input type="password" class="modal-input" id="authPassword" placeholder="Password (10+ chars)" />' +
           '<div class="modal-text" id="authMsg"></div>' +
@@ -1450,8 +1481,14 @@
 
       document.getElementById("authClose").onclick = () => { modalContainerEl.innerHTML = ""; };
       document.getElementById("authSignUp").onclick = async () => {
-        const { error } = await sb.auth.signUp(getCreds());
-        msgEl.textContent = error ? error.message : "Account created. Check your email for confirmation.";
+        const username = document.getElementById("authUsername").value.trim();
+        const creds = getCreds();
+        const { error } = await sb.auth.signUp({
+          email: creds.email,
+          password: creds.password,
+          options: { data: { username } }
+        });
+        msgEl.textContent = error ? error.message : "Account created. Check your email if confirmation is on.";
         refreshAuthButton();
       };
       document.getElementById("authSignIn").onclick = async () => {
@@ -1464,12 +1501,13 @@
 
     authBtnEl.onclick = async () => {
       const { data } = await sb.auth.getSession();
-      if (data.session) {
-        await sb.auth.signOut();
-        refreshAuthButton();
-      } else {
-        openAuthModal();
-      }
+      if (!data.session) { openAuthModal(); return; }
+      authMenuEl.style.display = authMenuEl.style.display === "none" ? "block" : "none";
+    };
+
+    logoutBtnEl.onclick = async () => {
+      await sb.auth.signOut();
+      refreshAuthButton();
     };
 
     sb.auth.onAuthStateChange(() => refreshAuthButton());
