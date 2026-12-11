@@ -740,6 +740,8 @@
     <footer class="footer" id="footerArea">
       <div class="input-bar">
         <textarea class="prompt-input" id="promptInput" rows="1" placeholder="Ask Compactium AI anything..."></textarea>
+                <input type="file" id="fileInput" accept=".txt,.md,.csv,.json,.js,.py,.html,.css" style="display:none;" />
+        <button class="mic-btn" id="attachBtn" type="button" title="Sign in to attach files" disabled style="opacity:0.45;cursor:not-allowed;">📎</button>
         <button class="mic-btn" id="micBtn" title="Voice Input">&#127908;</button>
         <button class="send-btn" id="sendBtn">Send</button>
       </div>
@@ -1520,6 +1522,59 @@
       if (token) headers.Authorization = "Bearer " + token;
       return fetch(url, Object.assign({}, options, { headers }));
      }
+        const fileInputEl = document.getElementById("fileInput");
+    const attachBtnEl = document.getElementById("attachBtn");
+    let attachedFile = null;
+
+    function syncAttachState(user) {
+      attachBtnEl.disabled = !user;
+      attachBtnEl.style.opacity = user ? "1" : "0.45";
+      attachBtnEl.style.cursor = user ? "pointer" : "not-allowed";
+      if (!user) {
+        attachedFile = null;
+        fileInputEl.value = "";
+        attachBtnEl.textContent = "📎";
+        attachBtnEl.title = "Sign in to attach files";
+      } else if (!attachedFile) {
+        attachBtnEl.title = "Attach 1 text/code file (max 15,000 chars)";
+      }
+    }
+
+    attachBtnEl.onclick = () => {
+      if (attachBtnEl.disabled) { openAuthModal(); return; }
+      fileInputEl.click();
+    };
+
+    fileInputEl.onchange = async () => {
+      const file = fileInputEl.files && fileInputEl.files[0];
+      if (!file) return;
+      const raw = await file.text();
+      attachedFile = { name: file.name, content: raw.slice(0, 15000) };
+      attachBtnEl.textContent = "📎1";
+      attachBtnEl.title = file.name + " (ready — will send with next message)";
+    };
+
+    const _origSidebarFetch = sidebarFetch;
+    sidebarFetch = async function(url, options = {}) {
+      if (url === CHAT_WEBHOOK_URL && attachedFile && options.body) {
+        try {
+          const payload = JSON.parse(options.body);
+          const prefix = "[File: " + attachedFile.name + "]\n" + attachedFile.content + "\n\n";
+          if (typeof payload.message === "string") payload.message = prefix + payload.message;
+          else if (typeof payload.chatInput === "string") payload.chatInput = prefix + payload.chatInput;
+          else if (typeof payload.prompt === "string") payload.prompt = prefix + payload.prompt;
+          options = Object.assign({}, options, { body: JSON.stringify(payload) });
+        } catch (_) {}
+        attachedFile = null;
+        fileInputEl.value = "";
+        attachBtnEl.textContent = "📎";
+        attachBtnEl.title = "Attach any text/code file.";
+      }
+      return _origSidebarFetch(url, options);
+    };
+
+    sb.auth.onAuthStateChange((_, session) => syncAttachState(session ? session.user : null));
+    sb.auth.getSession().then(({ data }) => syncAttachState(data.session ? data.session.user : null));
     // Initialize
     renderSidebar();
     renderMainContent();
