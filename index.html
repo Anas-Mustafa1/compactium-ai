@@ -752,7 +752,7 @@
 
 
   <script>
-    const CHAT_WEBHOOK_URL = "https://anasmustafa1.app.n8n.cloud/webhook/compactium-chat";
+    const CHAT_WEBHOOK_URL = "/api/compactium-chat";
     const SIDEBAR_WEBHOOK_URL = "/api/compactium-sidebar";
 
     const MODE_CONFIG = {
@@ -1344,7 +1344,7 @@
       }, 15000);
 
       try {
-        const res = await fetch(CHAT_WEBHOOK_URL, {
+        const res = await sidebarfetch(CHAT_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: state.abortController.signal,
