@@ -63,7 +63,8 @@ module.exports = async function handler(req, res) {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${process.env.GROQ_API_KEY}`
       },
-      body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages })
+        body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages, tool_choice: 'none' })
+
     });
     const aiData = await aiRes.json();
     if (!aiRes.ok) return res.status(502).json({ error: aiData.error?.message || 'Groq error' });
