@@ -1346,7 +1346,7 @@
       }, 15000);
 
       try {
-        const res = await sideberFetch(CHAT_WEBHOOK_URL, {
+        const res = await sidebarFetch(CHAT_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: state.abortController.signal,
@@ -1517,7 +1517,7 @@
 
     sb.auth.onAuthStateChange(() => refreshAuthButton());
     refreshAuthButton();
-     async function sideberFetch(url, options = {}) {
+     async function sidebarFetch(url, options = {}) {
       const { data } = await sb.auth.getSession();
       const token = data.session ? data.session.access_token : "";
       const headers = Object.assign({}, options.headers || {});
