@@ -1192,7 +1192,7 @@
         const val = input.value.trim();
         if (!val) return;
         closeModal();
-        await sidebarFetch(SIDEBAR_WEBHOOK_URL, {
+        await sideberFetch(SIDEBAR_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "rename", sessionId, title: val })
@@ -1224,7 +1224,7 @@
       const closeModal = () => { modalContainerEl.innerHTML = ""; };
       const confirmDel = async () => {
         closeModal();
-        await sidebarFetch(SIDEBAR_WEBHOOK_URL, {
+        await sideberFetch(SIDEBAR_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "delete", sessionId })
@@ -1244,7 +1244,7 @@
 
     async function fetchChatList() {
       try {
-        const res = await sidebarfetch(SIDEBAR_WEBHOOK_URL, {
+        const res = await sideberFetch(SIDEBAR_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "list" })
@@ -1344,7 +1344,7 @@
       }, 15000);
 
       try {
-        const res = await sidebarFetch(CHAT_WEBHOOK_URL, {
+        const res = await sideberFetch(CHAT_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: state.abortController.signal,
@@ -1513,7 +1513,7 @@
 
     sb.auth.onAuthStateChange(() => refreshAuthButton());
     refreshAuthButton();
-     async function sidebarFetch(url, options = {}) {
+     async function sideberFetch(url, options = {}) {
       const { data } = await sb.auth.getSession();
       const token = data.session ? data.session.access_token : "";
       const headers = Object.assign({}, options.headers || {});
