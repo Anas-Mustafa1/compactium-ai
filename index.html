@@ -1192,7 +1192,7 @@
         const val = input.value.trim();
         if (!val) return;
         closeModal();
-        await fetch(SIDEBAR_WEBHOOK_URL, {
+        await sidebarFetch(SIDEBAR_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "rename", sessionId, title: val })
@@ -1224,7 +1224,7 @@
       const closeModal = () => { modalContainerEl.innerHTML = ""; };
       const confirmDel = async () => {
         closeModal();
-        await fetch(SIDEBAR_WEBHOOK_URL, {
+        await sidebarFetch(SIDEBAR_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "delete", sessionId })
@@ -1244,7 +1244,7 @@
 
     async function fetchChatList() {
       try {
-        const res = await fetch(SIDEBAR_WEBHOOK_URL, {
+        const res = await sidebarfetch(SIDEBAR_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "list" })
