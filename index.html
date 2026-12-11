@@ -1451,12 +1451,14 @@
         authAvatarEl.textContent = "?";
         authNameEl.textContent = "Sign in";
         authBtnEl.removeAttribute("title");
+        syncAttachState(null);
         return;
       }
       const name = getUsername(user);
       authAvatarEl.textContent = name[0].toUpperCase();
       authNameEl.textContent = name;
       authBtnEl.title = user.email;
+      syncAttachState(user);
       fetchChatList();
     }
 
