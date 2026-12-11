@@ -36,7 +36,7 @@ module.exports = async function handler(req, res) {
 
     const body = req.body || {};
     const text = (body.message || body.chatInput || body.prompt || '').trim();
-    const category = body.category || body.mode || 'default';
+    const category = body.category || 'default';
     if (!text) return res.status(400).json({ error: 'Empty message' });
 
     const sessionId = body.sessionId
