@@ -1344,7 +1344,7 @@
       }, 15000);
 
       try {
-        const res = await sidebarfetch(CHAT_WEBHOOK_URL, {
+        const res = await sidebarFetch(CHAT_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: state.abortController.signal,
