@@ -8,6 +8,11 @@ const pool = new Pool({
 const SUPABASE_URL = 'https://pcipeliwgjaejvkbyaln.supabase.co';
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
+const PLAN_LIMITS = {
+  free: { default: 25, quick: 10, deep: 100 },
+  paid: { default: 100, quick: 25, deep: 200 }
+};
+
 async function getUserId(req) {
   const auth = req.headers.authorization || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
@@ -24,6 +29,19 @@ async function getUserId(req) {
   return user.id || null;
 }
 
+async function getUserPlan(userId) {
+  const { rows } = await pool.query(
+    'SELECT plan, expires_at FROM user_plans WHERE user_id = $1',
+    [userId]
+  );
+  if (!rows.length) return 'free';
+  const { plan, expires_at } = rows[0];
+  if (plan === 'paid' && (!expires_at || new Date(expires_at) > new Date())) {
+    return 'paid';
+  }
+  return 'free';
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -36,12 +54,28 @@ module.exports = async function handler(req, res) {
 
     const body = req.body || {};
     const text = (body.message || body.chatInput || body.prompt || '').trim();
-    const category = body.category || 'default';
+    const rawCat = body.category || body.mode || 'default';
+    const category = ['default', 'quick', 'deep'].includes(rawCat) ? rawCat : 'default';
     if (!text) return res.status(400).json({ error: 'Empty message' });
 
     const sessionId = body.sessionId
       ? `${userId}:${String(body.sessionId).replace(`${userId}:`, '')}`
       : `${userId}:${Date.now()}`;
+
+    const plan = await getUserPlan(userId);
+    const maxLimit = PLAN_LIMITS[plan][category];
+
+    const countRes = await pool.query(
+      'SELECT COALESCE(msg_count, 0) AS count FROM compactium_chats WHERE session_id = $1 AND user_id = $2',
+      [sessionId, userId]
+    );
+    const currentCount = countRes.rows.length ? Number(countRes.rows[0].count) : 0;
+
+    if (currentCount >= maxLimit) {
+      return res.status(403).json({
+        error: `You reached your ${plan.toUpperCase()} limit (${maxLimit} messages) for this chat.`
+      });
+    }
 
     const historyRes = await pool.query(
       'SELECT message FROM n8n_chat_histories WHERE session_id = $1 ORDER BY id ASC LIMIT 20',
@@ -63,8 +97,7 @@ module.exports = async function handler(req, res) {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${process.env.GROQ_API_KEY}`
       },
-        body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages, tool_choice: 'none' })
-
+      body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages, tool_choice: 'none' })
     });
     const aiData = await aiRes.json();
     if (!aiRes.ok) return res.status(502).json({ error: aiData.error?.message || 'Groq error' });
@@ -88,7 +121,7 @@ module.exports = async function handler(req, res) {
       ]
     );
 
-    return res.status(200).json({ reply, output: reply, sessionId });
+    return res.status(200).json({ reply, output: reply, sessionId, plan, limit: maxLimit });
   } catch (err) {
     console.error('Chat API error:', err);
     return res.status(500).json({ error: err.message });
