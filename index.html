@@ -1307,6 +1307,7 @@
       state.editingIndex = null;
       statusPillEl.textContent = "Loading...";
 
+      async function fetchChatList() {
       try {
         const res = await sidebarFetch(SIDEBAR_WEBHOOK_URL, {
           method: "POST",
@@ -1697,7 +1698,7 @@
             <h3>Paid Plan</h3>
             <p class="plan-price">$5 <span>/ month</span></p>
             <ul>
-              <li>✓ Everything in free, plus...</strong></li>
+              <li>✓ Everything in free, plus...</li>
               <li>✓ 100 General Chats</li>
               <li>✓ 25 Quick Searches</li>
               <li>✓ 200 Deep Researches</li>
