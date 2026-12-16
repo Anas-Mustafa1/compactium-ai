@@ -1682,6 +1682,7 @@
             <h3>Paid Plan</h3>
             <p class="plan-price">$5 <span>/ month</span></p>
             <ul>
+              <li>✓ Everything in free, plus...</strong></li>
               <li>✓ 100 General Chats</li>
               <li>✓ 25 Quick Searches</li>
               <li>✓ 200 Deep Researches</li>
@@ -1708,7 +1709,6 @@
     sb.auth.onAuthStateChange((event, session) => {
       const user = session ? session.user : null;
       syncUserPlan(user);
-      if (event === "SIGNED_IN") openPlansModal();
     });
     // Initialize
     renderSidebar();
