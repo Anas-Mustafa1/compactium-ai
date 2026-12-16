@@ -691,6 +691,48 @@
       font-weight: 700;
       cursor: pointer;
     }
+      /* Pricing Fan-Out Modal */
+    .plan-overlay {
+      position: fixed; inset: 0; background: rgba(7, 9, 14, 0.82);
+      backdrop-filter: blur(8px); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+    }
+    .plan-deck {
+      position: relative; width: 100%; max-width: 620px; height: 370px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .plan-card {
+      position: absolute; width: 260px; padding: 24px; border-radius: 18px;
+      background: #131722; border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f3f4f6; text-align: left;
+      transform: translateX(0px) translateY(12px) rotate(var(--tilt)) scale(0.92);
+      opacity: 0;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+    .plan-deck.open .plan-card {
+      transform: translateX(var(--x)) translateY(0px) rotate(0deg) scale(1);
+      opacity: 1;
+    }
+    .plan-card.featured {
+      border-color: #6366f1;
+      box-shadow: 0 0 36px rgba(99, 102, 241, 0.28);
+      z-index: 2;
+    }
+    .plan-card h3 { margin: 0 0 6px; font-size: 18px; }
+    .plan-price { font-size: 30px; font-weight: 700; margin: 0 0 12px; }
+    .plan-price span { font-size: 13px; font-weight: 400; opacity: 0.7; }
+    .plan-card ul { list-style: none; padding: 0; margin: 0 0 18px; font-size: 13px; line-height: 1.75; opacity: 0.9; }
+    .plan-select-btn {
+      width: 100%; padding: 10px; border: none; border-radius: 10px;
+      font-weight: 600; font-size: 14px; cursor: pointer;
+    }
+    .plan-select-btn.free { background: rgba(255,255,255,0.1); color: #fff; }
+    .plan-select-btn.paid { background: #6366f1; color: #fff; }
+    @media (max-width: 580px) {
+      .plan-deck { flex-direction: column; height: auto; gap: 14px; }
+      .plan-card { position: relative; transform: scale(0.95); }
+      .plan-deck.open .plan-card { transform: scale(1); }
+    }
   </style>
 </head>
 <body>
@@ -1459,6 +1501,7 @@
       authNameEl.textContent = name;
       authBtnEl.title = user.email;
       syncAttachState(user);
+      syncUserPlan(user);
       fetchChatList();
     }
 
@@ -1578,6 +1621,95 @@
 
     sb.auth.onAuthStateChange((_, session) => syncAttachState(session ? session.user : null));
     sb.auth.getSession().then(({ data }) => syncAttachState(data.session ? data.session.user : null));
+        const CHECKOUT_URL = ""; // Paste your hosted $5/month checkout URL here later!
+    let userPlanState = { plan: "free", inGracePeriod: false };
+
+    function applyPlanLimits(plan, inGracePeriod) {
+      userPlanState = { plan: plan || "free", inGracePeriod: !!inGracePeriod };
+      const isPaid = userPlanState.plan === "paid";
+      MODE_CONFIG.default.limit = isPaid ? 100 : 25;
+      MODE_CONFIG.quick.limit = isPaid ? 25 : 10;
+      MODE_CONFIG.deep.limit = isPaid ? 200 : 100;
+
+      let banner = document.getElementById("graceBanner");
+      if (userPlanState.inGracePeriod) {
+        if (!banner) {
+          banner = document.createElement("div");
+          banner.id = "graceBanner";
+          banner.style.cssText = "background:#78350f;color:#fef3c7;padding:8px 14px;font-size:13px;text-align:center;";
+          document.body.prepend(banner);
+        }
+        banner.innerHTML = 'Your dues are not clear — <b>7-day grace period</b> active before returning to Free. Need help? Contact <a href="mailto:anas.mustafa1402@gmail.com" style="color:#fff;text-decoration:underline;">anas.mustafa1402@gmail.com</a>';
+      } else if (banner) {
+        banner.remove();
+      }
+      if (typeof renderMainContent === "function") renderMainContent();
+    }
+
+    async function syncUserPlan(user) {
+      if (!user) { applyPlanLimits("free", false); return; }
+      const { data } = await sb.from("user_plans").select("plan, expires_at").eq("user_id", user.id).maybeSingle();
+      if (!data || data.plan !== "paid") { applyPlanLimits("free", false); return; }
+      if (!data.expires_at) { applyPlanLimits("paid", false); return; }
+      const now = new Date();
+      const exp = new Date(data.expires_at);
+      const graceEnd = new Date(exp.getTime() + 7 * 24 * 60 * 60 * 1000);
+      if (now <= exp) applyPlanLimits("paid", false);
+      else if (now <= graceEnd) applyPlanLimits("paid", true);
+      else applyPlanLimits("free", false);
+    }
+
+    function openPlansModal() {
+      if (document.getElementById("planOverlay")) return;
+      const overlay = document.createElement("div");
+      overlay.id = "planOverlay";
+      overlay.className = "plan-overlay";
+      overlay.innerHTML = `
+        <h2 style="margin:0 0 18px;font-size:20px;color:#fff;">Choose Your Compactium AI Plan</h2>
+        <div class="plan-deck" id="planDeck">
+          <div class="plan-card" style="--x:-145px;--tilt:-6deg;">
+            <h3>Free</h3>
+            <p class="plan-price">$0 <span>/ month</span></p>
+            <ul>
+              <li>✓ 25 General Chats</li>
+              <li>✓ 10 Quick Searches</li>
+              <li>✓ 100 Deep Researches</li>
+              <li>✓ 1 File Upload per message</li>
+            </ul>
+            <button class="plan-select-btn free" id="selectFreeBtn">Continue with Free</button>
+          </div>
+          <div class="plan-card featured" style="--x:145px;--tilt:6deg;">
+            <h3>Paid Plan</h3>
+            <p class="plan-price">$5 <span>/ month</span></p>
+            <ul>
+              <li>✓ 100 General Chats</li>
+              <li>✓ 25 Quick Searches</li>
+              <li>✓ 200 Deep Researches</li>
+              <li>✓ Read-only Chat Sharing</li>
+            </ul>
+            <button class="plan-select-btn paid" id="selectPaidBtn">Upgrade ($5/mo)</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const deck = document.getElementById("planDeck");
+        if (deck) deck.classList.add("open");
+      }));
+
+      document.getElementById("selectFreeBtn").onclick = () => overlay.remove();
+      document.getElementById("selectPaidBtn").onclick = () => {
+        if (CHECKOUT_URL) window.location.href = CHECKOUT_URL;
+        else alert("Card checkout link coming in the next step! Contact anas.mustafa1402@gmail.com for early access.");
+        overlay.remove();
+      };
+    }
+
+    sb.auth.onAuthStateChange((event, session) => {
+      const user = session ? session.user : null;
+      syncUserPlan(user);
+      if (event === "SIGNED_IN") openPlansModal();
+    });
     // Initialize
     renderSidebar();
     renderMainContent();
