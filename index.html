@@ -1292,15 +1292,21 @@
       };
     }
 
-           const data = await res.json();
+  
+        async function fetchChatList() {
+      try {
+        const res = await sidebarFetch(SIDEBAR_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "list" })
+        });
+        const data = await res.json();
         const list = Array.isArray(data) ? data : (data.chats || []);
         state.chats = list.filter(item => item && item.session_id);
         if (data && data.plan && typeof applyPlanLimits === "function") {
           applyPlanLimits(data.plan, data.inGracePeriod);
         }
         renderSidebar();
-
-        }
       } catch (err) {
         console.error("Failed to fetch chat list:", err);
       }
