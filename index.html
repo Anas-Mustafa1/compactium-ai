@@ -1286,17 +1286,14 @@
       };
     }
 
-    async function fetchChatList() {
-      try {
-        const res = await sidebarFetch(SIDEBAR_WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "list" })
-        });
-        const data = await res.json();
-        if (Array.isArray(data)) {
-          state.chats = data.filter(item => item && item.session_id);
-          renderSidebar();
+           const data = await res.json();
+        const list = Array.isArray(data) ? data : (data.chats || []);
+        state.chats = list.filter(item => item && item.session_id);
+        if (data && data.plan && typeof applyPlanLimits === "function") {
+          applyPlanLimits(data.plan, data.inGracePeriod);
+        }
+        renderSidebar();
+
         }
       } catch (err) {
         console.error("Failed to fetch chat list:", err);
@@ -1656,6 +1653,11 @@
       } else if (banner) {
         banner.remove();
       }
+            document.querySelectorAll("*").forEach(el => {
+        if (el.children.length === 0 && /\/\s*(25|10|100|200)\s*messages/.test(el.textContent)) {
+          el.textContent = el.textContent.replace(/\/\s*(25|10|100|200)\s*messages/, "/ " + MODE_CONFIG[state.category].limit + " messages");
+        }
+      });
       if (typeof renderMainContent === "function") renderMainContent();
     }
 
