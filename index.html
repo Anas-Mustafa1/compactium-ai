@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
+    :root {   
       --bg-main: #0f1117;
       --bg-sidebar: #161922;
       --bg-card: #1e222d;
@@ -1654,11 +1654,13 @@
       } else if (banner) {
         banner.remove();
       }
-            document.querySelectorAll("*").forEach(el => {
-        if (el.children.length === 0 && /\/\s*(25|10|100|200)\s*messages/.test(el.textContent)) {
-          el.textContent = el.textContent.replace(/\/\s*(25|10|100|200)\s*messages/, "/ " + MODE_CONFIG[state.category].limit + " messages");
+                  const limitRegex = new RegExp("/\\s*(25|10|100|200)\\s*messages");
+      document.querySelectorAll("*").forEach(el => {
+        if (el.children.length === 0 && limitRegex.test(el.textContent)) {
+          el.textContent = el.textContent.replace(limitRegex, "/ " + MODE_CONFIG[state.category].limit + " messages");
         }
       });
+
       if (typeof renderMainContent === "function") renderMainContent();
     }
 
