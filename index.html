@@ -1312,14 +1312,13 @@
       }
     }
 
-    async function loadChatHistory(sessionId, category) {
+       async function loadChatHistory(sessionId, category) {
       if (state.isGenerating) return;
       state.sessionId = sessionId;
       state.category = category || "default";
       state.editingIndex = null;
       statusPillEl.textContent = "Loading...";
 
-      async function fetchChatList() {
       try {
         const res = await sidebarFetch(SIDEBAR_WEBHOOK_URL, {
           method: "POST",
