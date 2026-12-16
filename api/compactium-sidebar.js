@@ -35,13 +35,29 @@ module.exports = async function handler(req, res) {
     const userId = await getUserId(req);
     if (!userId) return res.status(401).json({ error: 'Please sign in' });
 
-    if (action === 'list') {
+        if (action === 'list') {
       const { rows } = await pool.query(
         "SELECT session_id, title, COALESCE(category, 'default') AS category, updated_at FROM compactium_chats WHERE user_id = $1 ORDER BY updated_at DESC LIMIT 50",
         [userId]
       );
-      return res.status(200).json(rows);
+      const planRes = await pool.query(
+        'SELECT plan, expires_at FROM user_plans WHERE user_id = $1',
+        [userId]
+      );
+      let plan = 'free';
+      let inGracePeriod = false;
+      if (planRes.rows.length && planRes.rows[0].plan === 'paid') {
+        const exp = planRes.rows[0].expires_at ? new Date(planRes.rows[0].expires_at) : null;
+        if (!exp || new Date() <= exp) {
+          plan = 'paid';
+        } else if (new Date() <= new Date(exp.getTime() + 7 * 24 * 60 * 60 * 1000)) {
+          plan = 'paid';
+          inGracePeriod = true;
+        }
+      }
+      return res.status(200).json({ chats: rows, plan, inGracePeriod });
     }
+
 
     if (action === 'messages') {
       const owned = await pool.query(
