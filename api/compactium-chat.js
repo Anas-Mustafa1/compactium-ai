@@ -8,6 +8,8 @@ const pool = new Pool({
 const SUPABASE_URL = 'https://pcipeliwgjaejvkbyaln.supabase.co';
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
+const GRACE_PERIOD_DAYS = 7; // Change to 2 later!
+
 const PLAN_LIMITS = {
   free: { default: 25, quick: 10, deep: 100 },
   paid: { default: 100, quick: 25, deep: 200 }
@@ -34,12 +36,19 @@ async function getUserPlan(userId) {
     'SELECT plan, expires_at FROM user_plans WHERE user_id = $1',
     [userId]
   );
-  if (!rows.length) return 'free';
+  if (!rows.length) return { plan: 'free', inGracePeriod: false };
   const { plan, expires_at } = rows[0];
-  if (plan === 'paid' && (!expires_at || new Date(expires_at) > new Date())) {
-    return 'paid';
+
+  if (plan === 'paid') {
+    if (!expires_at) return { plan: 'paid', inGracePeriod: false };
+    const now = new Date();
+    const exp = new Date(expires_at);
+    const graceEnd = new Date(exp.getTime() + GRACE_PERIOD_DAYS * 24 * 60 * 60 * 1000);
+
+    if (now <= exp) return { plan: 'paid', inGracePeriod: false };
+    if (now <= graceEnd) return { plan: 'paid', inGracePeriod: true };
   }
-  return 'free';
+  return { plan: 'free', inGracePeriod: false };
 }
 
 module.exports = async function handler(req, res) {
@@ -62,7 +71,7 @@ module.exports = async function handler(req, res) {
       ? `${userId}:${String(body.sessionId).replace(`${userId}:`, '')}`
       : `${userId}:${Date.now()}`;
 
-    const plan = await getUserPlan(userId);
+    const { plan, inGracePeriod } = await getUserPlan(userId);
     const maxLimit = PLAN_LIMITS[plan][category];
 
     const countRes = await pool.query(
@@ -121,7 +130,7 @@ module.exports = async function handler(req, res) {
       ]
     );
 
-    return res.status(200).json({ reply, output: reply, sessionId, plan, limit: maxLimit });
+    return res.status(200).json({ reply, output: reply, sessionId, plan, limit: maxLimit, inGracePeriod });
   } catch (err) {
     console.error('Chat API error:', err);
     return res.status(500).json({ error: err.message });
