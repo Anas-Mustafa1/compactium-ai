@@ -793,6 +793,12 @@
 
   <div id="modalContainer"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  window.onerror = function(msg, url, line, col) {
+    alert("JS Error on line " + line + ": " + msg);
+  };
+</script>
+
 
 
   <script>
