@@ -1,3 +1,4 @@
+const crypto = require('crypto'); 
 const { Pool } = require('pg');
 
 const pool = new Pool({
@@ -31,7 +32,29 @@ async function getUser(req) {
 
   const { action, sessionId, title, newTitle } = req.body || {};
 
+    const { action, sessionId, title, newTitle, shareId, shareMode } = req.body || {};
+
   try {
+    if (action === 'public_chat') {
+      if (!shareId) return res.status(400).json({ error: 'Missing shareId' });
+      const chatRes = await pool.query(
+        "SELECT session_id, title, COALESCE(category, 'default') AS category, COALESCE(share_mode, 'read') AS share_mode FROM compactium_chats WHERE share_id = $1",
+        [String(shareId).trim()]
+      );
+      if (!chatRes.rowCount) return res.status(404).json({ error: 'Shared chat not found' });
+      const chat = chatRes.rows[0];
+      const msgRes = await pool.query(
+        'SELECT message FROM n8n_chat_histories WHERE session_id = $1 ORDER BY id ASC',
+        [chat.session_id]
+      );
+      return res.status(200).json({
+        title: chat.title,
+        category: chat.category,
+        shareMode: chat.share_mode,
+        sessionId: chat.share_id,
+        rows: msgRes.rows
+      });
+    } 
     const authUser = await getUser(req);
     if (!authUser) return res.status(401).json({ error: 'Please sign in' }); 
     const userId = authUser.id;
@@ -124,7 +147,35 @@ return res.status(200).json({ chats: rows, plan, inGracePeriod, customPrice, isA
       );
       return res.status(200).json({ success: true });
     }
-    return res.status(400).json({ error: 'Invalid action' });
+        if (action === 'share') {
+      const planRes = await pool.query(
+        'SELECT plan, expires_at FROM user_plans WHERE user_id = $1',
+        [userId]
+      );
+      let isPaid = false;
+      if (planRes.rows.length && planRes.rows[0].plan === 'paid') {
+        const exp = planRes.rows[0].expires_at ? new Date(planRes.rows[0].expires_at) : null;
+        if (!exp || new Date() <= new Date(exp.getTime() + 7 * 24 * 60 * 60 * 1000)) {
+          isPaid = true;
+        }
+      }
+      if (!isPaid) return res.status(403).json({ error: 'Chat sharing requires the Paid Plan ($5/mo)' });
+
+      const mode = shareMode === 'edit' ? 'edit' : 'read';
+      const existing = await pool.query(
+        'SELECT share_id FROM compactium_chats WHERE session_id = $1 AND user_id = $2',
+        [sessionId, userId]
+      );
+      if (!existing.rowCount) return res.status(404).json({ error: 'Chat not found' });
+
+      const code = existing.rows[0].share_id || crypto.randomBytes(8).toString('hex');
+      await pool.query(
+        'UPDATE compactium_chats SET share_id = $1, share_mode = $2 WHERE session_id = $3 AND user_id = $4',
+        [code, mode, sessionId, userId]
+      );
+      return res.status(200).json({ shareId: code, shareMode: mode });
+    }
+     return res.status(400).json({ error: 'Invalid action' });
   } catch (err) {
     console.error('Sidebar API error:', err);
     return res.status(500).json({ error: err.message });
