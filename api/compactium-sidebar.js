@@ -29,10 +29,6 @@ async function getUser(req) {
       apikey: process.env.SUPABASE_PUBLISHABLE_KEY
     }
   });
-  if (!r.ok) return null;
-  const user = await r.json();
-  return user.id || null;
-}
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
