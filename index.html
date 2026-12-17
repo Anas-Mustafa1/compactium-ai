@@ -1191,7 +1191,7 @@
       });
     }
 
-    function openContextMenu(anchorEl, sessionId, currentTitle) {
+        function openContextMenu(anchorEl, sessionId, currentTitle) {
       closeContextMenu();
       const rect = anchorEl.getBoundingClientRect();
       const menu = document.createElement("div");
@@ -1200,18 +1200,11 @@
       menu.style.top = (rect.bottom + 4) + "px";
       menu.style.left = Math.min(rect.left, window.innerWidth - 140) + "px";
       menu.innerHTML =
-                '<div class="dropdown-item danger" id="menuDelete">Delete</div>' +
-        '<div class="dropdown-item" id="menuShare">Share</div>';
+        '<div class="dropdown-item" id="menuShare">Share</div>' +
+        '<div class="dropdown-item" id="menuRename">Rename</div>' +
+        '<div class="dropdown-item danger" id="menuDelete">Delete</div>';
       document.body.appendChild(menu);
 
-      document.getElementById("menuRename").onclick = () => {
-        closeContextMenu();
-        openRenameModal(sessionId, currentTitle);
-      };
-      document.getElementById("menuDelete").onclick = () => {
-        closeContextMenu();
-        openDeleteModal(sessionId, currentTitle);
-      };
       document.getElementById("menuShare").onclick = () => {
         closeContextMenu();
         if (userPlanState.plan !== "paid") {
@@ -1220,8 +1213,16 @@
         }
         openShareModal(sessionId, currentTitle);
       };
+      document.getElementById("menuRename").onclick = () => {
+        closeContextMenu();
+        openRenameModal(sessionId, currentTitle);
+      };
+      document.getElementById("menuDelete").onclick = () => {
+        closeContextMenu();
+        openDeleteModal(sessionId, currentTitle);
+      };
     }
-
+    
     function closeContextMenu() {
       const existing = document.getElementById("activeDropdown");
       if (existing) existing.remove();
