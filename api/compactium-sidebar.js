@@ -23,14 +23,7 @@ async function getUser(req) {
   const user = await r.json();
   return user.id ? { id: user.id, email: (user.email || '').toLowerCase() } : null;
 }
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      apikey: process.env.SUPABASE_PUBLISHABLE_KEY
-    }
-  });
-
-module.exports = async function handler(req, res) {
+ module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
