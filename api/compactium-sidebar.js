@@ -30,8 +30,6 @@ async function getUser(req) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
-  const { action, sessionId, title, newTitle } = req.body || {};
-
     const { action, sessionId, title, newTitle, shareId, shareMode } = req.body || {};
 
   try {
