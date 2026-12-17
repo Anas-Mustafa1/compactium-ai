@@ -67,9 +67,20 @@ module.exports = async function handler(req, res) {
     const category = ['default', 'quick', 'deep'].includes(rawCat) ? rawCat : 'default';
     if (!text) return res.status(400).json({ error: 'Empty message' });
 
-    const sessionId = body.sessionId
+        let sessionId = body.sessionId
       ? `${userId}:${String(body.sessionId).replace(`${userId}:`, '')}`
       : `${userId}:${Date.now()}`;
+
+    if (body.shareId) {
+      const shared = await pool.query(
+        "SELECT session_id FROM compactium_chats WHERE share_id = $1 AND share_mode = 'edit'",
+        [String(body.shareId).trim()]
+      );
+      if (!shared.rowCount) {
+        return res.status(403).json({ error: 'This shared chat is view-only.' });
+      }
+      sessionId = shared.rows[0].session_id;
+    }
 
     const { plan, inGracePeriod } = await getUserPlan(userId);
     const maxLimit = PLAN_LIMITS[plan][category];
