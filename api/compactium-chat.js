@@ -58,8 +58,20 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   try {
-    const userId = await getUserId(req);
-    if (!userId) return res.status(401).json({ error: 'Please sign in' });
+        const userId = await getUserId(req);
+    if (!userId) {
+      const forwarded = req.headers['x-forwarded-for'] || '';
+      const guestIp = (Array.isArray(forwarded) ? forwarded[0] : forwarded.split(',')[0]).trim() || 'unknown';
+      const guestSessionId = `guest:${guestIp}`;
+
+      const guestCountRes = await pool.query (
+        "SELECT COUNT(*)::int AS cnt FROM n8n_chat_histories WHERE session_id = $1 AND message->>'type' = 'human'",
+        [guestSessionId]
+      );
+      if ((guestCountRes.rows[0]?.cnt || 0) >= 2) {
+        return res.status(401).json({ error: 'GUEST_LIMIT_REACHED' });
+      }
+    }
 
     const body = req.body || {};
     const text = (body.message || body.chatInput || body.prompt || '').trim();
@@ -71,6 +83,7 @@ module.exports = async function handler(req, res) {
       ? `${userId}:${String(body.sessionId).replace(`${userId}:`, '')}`
       : `${userId}:${Date.now()}`;
 
+    if (userId) {
     if (body.shareId) {
       const shared = await pool.query(
         "SELECT session_id FROM compactium_chats WHERE share_id = $1 AND share_mode = 'edit'",
@@ -82,16 +95,32 @@ module.exports = async function handler(req, res) {
       sessionId = shared.rows[0].session_id;
     }
 
-    const { plan, inGracePeriod } = await getUserPlan(userId);
-    const maxLimit = PLAN_LIMITS[plan][category];
+        let plan = 'free';
+    let inGracePeriod = false;
+    let maxLimit = 2;
 
-    const countRes = await pool.query(
-      'SELECT COALESCE(msg_count, 0) AS count FROM compactium_chats WHERE session_id = $1 AND user_id = $2',
-      [sessionId, userId]
-    );
-    const currentCount = countRes.rows.length ? Number(countRes.rows[0].count) : 0;
+    if (userId) {
+      const planInfo = await getUserPlan(userId);
+      plan = planInfo.plan;
+      inGracePeriod = planInfo.inGracePeriod;
+      maxLimit = PLAN_LIMITS[plan][category];
 
-    if (currentCount >= maxLimit) {
+      const countRes = await pool.query(
+        'SELECT COALESCE(msg_count, 0) AS count FROM compactium_chats WHERE session_id = $1 AND user_id = $2',
+        [sessionId, userId]
+      );
+      const currentCount = countRes.rows.length ? Number(countRes.rows[0].count) : 0;
+
+      if (currentCount >= maxLimit) {
+        return res.status(403).json({
+          error: `You reached your ${plan.toUpperCase()} limit (${maxLimit} messages) for this chat.`
+        });
+      }
+    } else {
+      const forwarded = req.headers['x-forwarded-for'] || '';
+      const guestIp = (Array.isArray(forwarded) ? forwarded[0] : forwarded.split(',')[0]).trim() || 'unknown';
+      sessionId = `guest:${guestIp}`;
+    } {
       return res.status(403).json({
         error: `You reached your ${plan.toUpperCase()} limit (${maxLimit} messages) for this chat.`
       });
@@ -124,7 +153,9 @@ module.exports = async function handler(req, res) {
 
     const reply = aiData.choices?.[0]?.message?.content || '';
 
-    await pool.query(
+    if (userId) {
+      if (body.shareId) {
+      await pool.query(
       `INSERT INTO compactium_chats (session_id, user_id, title, category, msg_count, updated_at)
        VALUES ($1, $2, $3, $4, 1, NOW())
        ON CONFLICT (session_id) DO UPDATE
