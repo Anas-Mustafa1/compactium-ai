@@ -79,12 +79,11 @@ module.exports = async function handler(req, res) {
     const category = ['default', 'quick', 'deep'].includes(rawCat) ? rawCat : 'default';
     if (!text) return res.status(400).json({ error: 'Empty message' });
 
-        let sessionId = body.sessionId
+            let sessionId = body.sessionId
       ? `${userId}:${String(body.sessionId).replace(`${userId}:`, '')}`
       : `${userId}:${Date.now()}`;
 
-    if (userId) {
-    if (body.shareId) {
+    if (userId && body.shareId) {
       const shared = await pool.query(
         "SELECT session_id FROM compactium_chats WHERE share_id = $1 AND share_mode = 'edit'",
         [String(body.shareId).trim()]
@@ -95,7 +94,7 @@ module.exports = async function handler(req, res) {
       sessionId = shared.rows[0].session_id;
     }
 
-        let plan = 'free';
+    let plan = 'free';
     let inGracePeriod = false;
     let maxLimit = 2;
 
@@ -120,13 +119,10 @@ module.exports = async function handler(req, res) {
       const forwarded = req.headers['x-forwarded-for'] || '';
       const guestIp = (Array.isArray(forwarded) ? forwarded[0] : forwarded.split(',')[0]).trim() || 'unknown';
       sessionId = `guest:${guestIp}`;
-    } {
-      return res.status(403).json({
-        error: `You reached your ${plan.toUpperCase()} limit (${maxLimit} messages) for this chat.`
-      });
     }
 
     const historyRes = await pool.query(
+      
       'SELECT message FROM n8n_chat_histories WHERE session_id = $1 ORDER BY id ASC LIMIT 20',
       [sessionId]
     );
