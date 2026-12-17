@@ -1303,9 +1303,10 @@
         const data = await res.json();
         const list = Array.isArray(data) ? data : (data.chats || []);
         state.chats = list.filter(item => item && item.session_id);
-        if (data && data.plan && typeof applyPlanLimits === "function") {
-          applyPlanLimits(data.plan, data.inGracePeriod);
+                if (data && data.plan && typeof applyPlanLimits === "function") {
+          applyPlanLimits(data.plan, data.inGracePeriod, data.customPrice, data.isAdmin);
         }
+
         renderSidebar();
       } catch (err) {
         console.error("Failed to fetch chat list:", err);
@@ -1644,10 +1645,29 @@
     sb.auth.onAuthStateChange((_, session) => syncAttachState(session ? session.user : null));
     sb.auth.getSession().then(({ data }) => syncAttachState(data.session ? data.session.user : null));
         const CHECKOUT_URL = ""; // Paste your hosted $5/month checkout URL here later!
-    let userPlanState = { plan: "free", inGracePeriod: false };
+      let userPlanState = { plan: "free", inGracePeriod: false, customPrice: 5, isAdmin: false };
 
-    function applyPlanLimits(plan, inGracePeriod) {
-      userPlanState = { plan: plan || "free", inGracePeriod: !!inGracePeriod };
+    function applyPlanLimits(plan, inGracePeriod, customPrice, isAdmin) {
+      userPlanState = {
+        plan: plan || "free",
+        inGracePeriod: !!inGracePeriod,
+        customPrice: typeof customPrice === "number" ? customPrice : 5,
+        isAdmin: !!isAdmin
+      };
+
+      let adminBtn = document.getElementById("adminPricesBtn");
+      if (userPlanState.isAdmin) {
+        if (!adminBtn) {
+          adminBtn = document.createElement("button");
+          adminBtn.id = "adminPricesBtn";
+          adminBtn.textContent = "⚙ Admin Prices";
+          adminBtn.style.cssText = "position:fixed;bottom:16px;right:16px;z-index:9000;background:#4f46e5;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.4);";
+          adminBtn.onclick = openAdminPriceModal;
+          document.body.appendChild(adminBtn);
+        }
+      } else if (adminBtn) {
+        adminBtn.remove();
+      }
       const isPaid = userPlanState.plan === "paid";
       MODE_CONFIG.default.limit = isPaid ? 100 : 25;
       MODE_CONFIG.quick.limit = isPaid ? 25 : 10;
@@ -1688,6 +1708,56 @@
       else applyPlanLimits("free", false);
     }
 
+        async function openAdminPriceModal() {
+      modalContainerEl.innerHTML =
+        '<div class="modal-backdrop"><div class="modal-card">' +
+          '<div class="modal-title">Admin Price Manager</div>' +
+          '<div class="modal-text">Set a custom monthly price ($) for any user email.</div>' +
+          '<input type="email" class="modal-input" id="overrideEmail" placeholder="User email (e.g. friend@gmail.com)" />' +
+          '<input type="number" step="0.01" min="0" class="modal-input" id="overridePrice" placeholder="Price in USD (e.g. 0 or 2.50)" />' +
+          '<div class="modal-text" id="overrideMsg"></div>' +
+          '<div id="overrideList" style="max-height:130px;overflow-y:auto;font-size:12px;margin-bottom:12px;color:#cbd5e1;">Loading overrides...</div>' +
+          '<div class="modal-btns">' +
+            '<button class="btn-secondary" id="overrideClose">Close</button>' +
+            '<button class="btn-primary" id="overrideSave">Save Price</button>' +
+          '</div>' +
+        '</div></div>';
+
+      document.getElementById("overrideClose").onclick = () => { modalContainerEl.innerHTML = ""; };
+      const msgEl = document.getElementById("overrideMsg");
+      const listEl = document.getElementById("overrideList");
+
+      async function loadOverrides() {
+        const res = await sidebarFetch(SIDEBAR_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "list_prices" })
+        });
+        const d = await res.json();
+        const items = d.overrides || [];
+        listEl.innerHTML = items.length
+          ? items.map(r => `<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><b>${r.email}</b> → $${Number(r.custom_price).toFixed(2)}/mo</div>`).join("")
+          : "No custom prices set yet.";
+      }
+      loadOverrides();
+
+      document.getElementById("overrideSave").onclick = async () => {
+        const email = document.getElementById("overrideEmail").value.trim();
+        const price = document.getElementById("overridePrice").value;
+        msgEl.textContent = "Saving...";
+        const res = await sidebarFetch(SIDEBAR_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "set_price", email, price })
+        });
+        const d = await res.json();
+        if (!res.ok) { msgEl.textContent = d.error || "Failed"; return; }
+        msgEl.textContent = "Saved!";
+        document.getElementById("overrideEmail").value = "";
+        document.getElementById("overridePrice").value = "";
+        loadOverrides();
+      };
+    }
     function openPlansModal() {
       if (document.getElementById("planOverlay")) return;
       const overlay = document.createElement("div");
@@ -1701,23 +1771,23 @@
             <p class="plan-price">$0 <span>/ month</span></p>
             <ul>
               <li>✓ 25 General Chats</li>
-              <li>✓ 10 Quick Searches</li>
-              <li>✓ 100 Deep Researches</li>
+              <li>✓ 10 Quick Search Chats</li>
+              <li>✓ 100 Deep Research Chats</li>
               <li>✓ 1 File Upload per message</li>
             </ul>
             <button class="plan-select-btn free" id="selectFreeBtn">Continue with Free</button>
           </div>
           <div class="plan-card featured" style="--x:145px;--tilt:6deg;">
             <h3>Paid Plan</h3>
-            <p class="plan-price">$5 <span>/ month</span></p>
+            <p class="plan-price">$${userPlanState.customPrice} <span>/ month</span></p>
             <ul>
               <li>✓ Everything in free, plus...</li>
               <li>✓ 100 General Chats</li>
-              <li>✓ 25 Quick Searches</li>
-              <li>✓ 200 Deep Researches</li>
+              <li>✓ 25 Quick Search Chats</li>
+              <li>✓ 200 Deep Research CHats</li>
               <li>✓ Read-only Chat Sharing</li>
             </ul>
-            <button class="plan-select-btn paid" id="selectPaidBtn">Upgrade ($5/mo)</button>
+           <button class="plan-select-btn paid" id="selectPaidBtn">Upgrade ($${userPlanState.customPrice}/mo)</button>
           </div>
         </div>
       `;
