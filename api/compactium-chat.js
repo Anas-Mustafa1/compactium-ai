@@ -151,15 +151,22 @@ module.exports = async function handler(req, res) {
 
     if (userId) {
       if (body.shareId) {
-      await pool.query(
-      `INSERT INTO compactium_chats (session_id, user_id, title, category, msg_count, updated_at)
-       VALUES ($1, $2, $3, $4, 1, NOW())
-       ON CONFLICT (session_id) DO UPDATE
-       SET msg_count = COALESCE(compactium_chats.msg_count, 0) + 1, updated_at = NOW()`,
-      [sessionId, userId, text.slice(0, 60), category]
-    );
+        await pool.query (
+          'UPDATE compactium_chats SET msg_count = COALESCE(msg_count, 0) + 1, updated_at = NOW() WHERE session_id = $1',
+          [sessionId]
+        );
+      } else {
+        await pool.query (
+          `INSERT INTO compactium_chats (session_id, user_id, title, category, msg_count, updated_at)
+           VALUES ($1, $2, $3, $4, 1, NOW())
+           ON CONFLICT (session_id) DO UPDATE
+           SET msg_count = COALESCE(compactium_chats.msg_count, 0) + 1, updated_at = NOW()`,
+          [sessionId, userId, text.slice(0, 60), category]
+        );
+      }
+    }
 
-    await pool.query(
+    await pool.query (
       'INSERT INTO n8n_chat_histories (session_id, message) VALUES ($1, $2), ($1, $3)',
       [
         sessionId,
