@@ -1388,6 +1388,14 @@
 
       const text = overrideText !== null ? overrideText : promptInputEl.value.trim();
       if (!text) return;
+            const { data: sessData } = await sb.auth.getSession();
+      const isLoggedIn = !!(sessData && sessData.session && sessData.session.user);
+      const guestUsed = Number(localStorage.getItem("compactium_guest_msgs") || "0");
+
+      if (!isLoggedIn && guestUsed >= 2) {
+        openAuthModal(true);
+        return;
+      }
 
       const cfg = MODE_CONFIG[state.category];
       if (getUserMsgCount() >= cfg.limit) return;
@@ -1429,6 +1437,13 @@
         const data = await res.json();
         const reply = data.output || data.text || data.response || data.message || JSON.stringify(data);
         state.messages.push({ role: "ai", text: reply });
+                if (!isLoggedIn) {
+          const nextCount = guestUsed + 1;
+          localStorage.setItem("compactium_guest_msgs", String(nextCount));
+          if (nextCount >= 2) {
+            setTimeout(() => openAuthModal(true), 800);
+          }
+        }
       } catch (err) {
         if (err.name === "AbortError") {
           state.messages.push({ role: "ai", text: "*Generation stopped by user.*" });
@@ -1532,11 +1547,11 @@
     }
     
 
-    function openAuthModal() {
+    function openAuthModal(requireLogin = false) {
       modalContainerEl.innerHTML =
         '<div class="modal-backdrop"><div class="modal-card">' +
           '<div class="modal-title">Account</div>' +
-          '<div class="modal-text">Use at least 10 characters for password.</div>' +
+          '<div class="modal-text">Use at least 10 characters for password (make your own).</div>' +
           '<input type="text" class="modal-input" id="authUsername" placeholder="Username (for Sign up)" />' +
           '<input type="email" class="modal-input" id="authEmail" placeholder="Email" />' +
                     '<div style="position:relative;display:flex;align-items:center;">' +
@@ -1558,7 +1573,7 @@
       togglePwBtn.onclick = () => {
         const show = pwInput.type === "password";
         pwInput.type = show ? "text" : "password";
-        togglePwBtn.textContent = show ? "🙈" : "👁️";
+        togglePwBtn.textContent = show ? "😌" : "👁️";
       };
 
       const getCreds = () => ({
@@ -1566,7 +1581,18 @@
         password: document.getElementById("authPassword").value
       });
 
-      document.getElementById("authClose").onclick = () => { modalContainerEl.innerHTML = ""; };
+            document.getElementById("authClose").onclick = () => {
+        modalContainerEl.innerHTML = "";
+        if (requireLogin) {
+          try { window.close(); } catch (_) {}
+          document.body.innerHTML =
+            '<div style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#090b10;color:#fff;font-family:sans-serif;text-align:center;padding:20px;">' +
+              '<h2>Compactium AI Closed</h2>' +
+              '<p style="color:#9ca3af;max-width:360px;">You used your 2 free guest responses. Sign in or create a free account to continue.</p>' +
+              '<button onclick="location.reload()" style="margin-top:12px;padding:10px 18px;border-radius:10px;border:none;background:#6366f1;color:#fff;font-weight:600;cursor:pointer;">Reopen & Sign In</button>' +
+            '</div>';
+        }
+      };
       document.getElementById("authSignUp").onclick = async () => {
         const username = document.getElementById("authUsername").value.trim();
         const creds = getCreds();
