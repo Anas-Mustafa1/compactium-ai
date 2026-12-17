@@ -1309,7 +1309,7 @@
 
         renderSidebar();
       } catch (err) {
-        console.error("Failed to fetch chat list:", err);
+        alert("ChatList error: " + (err.message || err));
       }
     }
 
