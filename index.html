@@ -958,6 +958,12 @@
     }
 
     function updateHeaderAndInput() {
+            if (isReadOnlyShare) {
+        promptInputEl.disabled = true;
+        sendBtnEl.disabled = true;
+        promptInputEl.placeholder = "This shared chat is view-only.";
+        return;
+      }
       const cfg = MODE_CONFIG[state.category];
       const count = getUserMsgCount();
       activeModeBadgeEl.textContent = cfg.label;
@@ -1722,6 +1728,7 @@
     }
 
         let activeShareId = null;
+        let isReadOnlyShare = false;
 
     function openShareModal(sessionId, currentTitle) {
       modalContainerEl.innerHTML =
@@ -1783,16 +1790,19 @@
           return content ? { role: (type === "human" || type === "user") ? "user" : "ai", text: content } : null;
         }).filter(Boolean);
 
-        if (d.shareMode === "edit") {
+                if (d.shareMode === "edit") {
           activeShareId = code;
+          isReadOnlyShare = false;
           statusPillEl.textContent = "Shared (Editable)";
         } else {
           activeShareId = null;
+          isReadOnlyShare = false;
           promptInputEl.disabled = true;
           sendBtnEl.disabled = true;
           promptInputEl.placeholder = "This shared chat is view-only.";
           statusPillEl.textContent = "Shared (View only)";
         }
+
         renderMainContent();
       } catch (err) {
         console.error("Failed to open shared chat:", err);
