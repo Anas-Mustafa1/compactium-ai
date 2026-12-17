@@ -1807,7 +1807,6 @@
 
     sb.auth.onAuthStateChange((event, session) => {
       const user = session ? session.user : null;
-      if (!user) applyPlanLimits("free", false);
     });
     // Initialize
     renderSidebar();
