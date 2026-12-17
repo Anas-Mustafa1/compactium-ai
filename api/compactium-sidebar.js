@@ -6,12 +6,23 @@ const pool = new Pool({
 });
 
 const SUPABASE_URL = 'https://pcipeliwgjaejvkbyaln.supabase.co';
+const ADMIN_USER_ID = '2941b2c3-df6f-4d8c-aa57-ac8330411271';
 
-async function getUserId(req) {
+async function getUser(req) {
   const auth = req.headers.authorization || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
   if (!token || !process.env.SUPABASE_PUBLISHABLE_KEY) return null;
 
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      apikey: process.env.SUPABASE_PUBLISHABLE_KEY
+    }
+  });
+  if (!r.ok) return null;
+  const user = await r.json();
+  return user.id ? { id: user.id, email: (user.email || '').toLowerCase() } : null;
+}
   const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -32,8 +43,9 @@ module.exports = async function handler(req, res) {
   const { action, sessionId, title, newTitle } = req.body || {};
 
   try {
-    const userId = await getUserId(req);
-    if (!userId) return res.status(401).json({ error: 'Please sign in' });
+    const authUser = await getUser(req);
+    if (!authUser) return res.status(401).json({ error: 'Please sign in' }); 
+    const userId = authUser.id;
 
         if (action === 'list') {
       const { rows } = await pool.query(
@@ -55,7 +67,14 @@ module.exports = async function handler(req, res) {
           inGracePeriod = true;
         }
       }
-      return res.status(200).json({ chats: rows, plan, inGracePeriod });
+      const priceRes = await pool.query (
+  'SELECT custom_price FROM price_overrides WHERE LOWER(email) = $1',
+  [authUser.email]
+);
+const customPrice = priceRes.rows.length ? Number(priceRes.rows[0].custom_price) : 5;
+const isAdmin = userId === ADMIN_USER_ID;
+
+return res.status(200).json({ chats: rows, plan, inGracePeriod, customPrice, isAdmin });
     }
 
 
@@ -93,6 +112,29 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ success: true });
     }
 
+        if (action === 'list_prices') {
+      if (userId !== ADMIN_USER_ID) return res.status(403).json({ error: 'Admin only' });
+      const { rows } = await pool.query(
+        'SELECT email, custom_price, updated_at FROM price_overrides ORDER BY updated_at DESC'
+      );
+      return res.status(200).json({ overrides: rows });
+    }
+
+    if (action === 'set_price') {
+      if (userId !== ADMIN_USER_ID) return res.status(403).json({ error: 'Admin only' });
+      const targetEmail = String(req.body.email || '').trim().toLowerCase();
+      const newPrice = Number(req.body.price);
+      if (!targetEmail || Number.isNaN(newPrice) || newPrice < 0) {
+        return res.status(400).json({ error: 'Invalid email or price' });
+      }
+      await pool.query(
+        `INSERT INTO price_overrides (email, custom_price, updated_at)
+         VALUES ($1, $2, NOW())
+         ON CONFLICT (email) DO UPDATE SET custom_price = $2, updated_at = NOW()`,
+        [targetEmail, newPrice]
+      );
+      return res.status(200).json({ success: true });
+    }
     return res.status(400).json({ error: 'Invalid action' });
   } catch (err) {
     console.error('Sidebar API error:', err);
